@@ -28,7 +28,7 @@ YouTube チャンネルの動画を「期間 × 再生回数」で絞り込み�
 
 English:
 ```
-Sort YouTube channel videos by views, likes, or comments — within a custom time range (24h to all time). View up to 100 results per channel.
+Sort YouTube channel videos by views, likes, or comments — within a preset time range (24h to all time). View up to 100 results per channel.
 ```
 
 ## 詳細説明 (Description)
@@ -47,7 +47,7 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 ■ 件数選択
   最大 100 件まで
 ■ キャッシュ
-  同じ条件の再検索は、ブラウザを開いている間、取得から 24 時間まで API の利用枠を使いません
+  同じ条件の結果がキャッシュに残っている間 (ブラウザを開いている間で、取得から 24 時間まで) は、再検索で API の利用枠を使いません
 ■ エクスポート
   CSV ダウンロード / TSV クリップボードコピー (Google スプレッドシートに直接貼付可)
 
@@ -63,7 +63,8 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 
 【プライバシー】
 - 無料です。広告、解析、トラッキングはありません
-- すべての情報はお使いのブラウザ内にのみ保存されます
+- API キー、設定、同意の記録はお使いのブラウザ内に保存します。検索結果は、ブラウザを開いている間だけ (取得から 24 時間まで) 保持します
+- 書き出した CSV ファイルとコピーした内容の保存先と扱いは、利用者が決めます
 - 本拡張機能の開発者にはデータが一切送信されません
 - 通信先は Google が提供する YouTube Data API v3 (https://www.googleapis.com/youtube/v3/) と、サムネイル画像を表示するための YouTube の画像サーバーです。API にはご自身が発行した API キーで認証します
 - 詳細: https://ryo722.github.io/youtube-period-sorter/PRIVACY
@@ -76,13 +77,13 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 ### English
 
 ```
-YouTube's native UI doesn't let you filter a channel's videos by "popularity within a custom time range". This extension fills that gap.
+YouTube's native UI doesn't let you filter a channel's videos by "popularity within a chosen time range". This extension fills that gap.
 
 [Features]
 - Period presets: 24h / 1w / 1m / 3m / 6m / 1y / all time
 - Sort by: views / likes / comments / publish date
 - Up to 100 results per query
-- Session-only cache (up to 24 hours) to save API quota
+- Session-only cache (up to 24 hours): repeating the same search while it is cached uses no API quota
 - Export to CSV / copy as TSV for spreadsheets
 
 [How to use]
@@ -95,7 +96,8 @@ This extension uses the official YouTube Data API v3, so you need to issue your 
 
 [Privacy]
 - Free, with no ads, analytics or tracking
-- All data stays in your browser only
+- The API key, settings and agreement record are stored in your browser. Search results are kept only while the browser is open (up to 24 hours after retrieval)
+- You decide where exported CSV files and copied results go and how they are used
 - Nothing is sent to the developer of this extension
 - It connects only to Google's YouTube Data API v3 (https://www.googleapis.com/youtube/v3/), authenticated with your own API key, and to YouTube image servers for thumbnails
 - Details: https://ryo722.github.io/youtube-period-sorter/PRIVACY

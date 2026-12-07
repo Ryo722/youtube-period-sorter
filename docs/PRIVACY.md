@@ -25,7 +25,7 @@ title: プライバシーポリシー / Privacy Policy
 | YouTube Data API v3 の API キー | `chrome.storage.local` (平文) | API へのリクエストの認証 | 削除ボタンを押すか、拡張機能を削除したとき |
 | 利用規約とプライバシーポリシーへの同意の記録 (版と日時) | `chrome.storage.local` | 同意済みかどうかの確認 | 拡張機能を削除したとき |
 | 最後に選んだ期間、件数、並び順 | `chrome.storage.local` | 画面の復元 | 拡張機能を削除したとき |
-| 検索結果のキャッシュ (動画のタイトル、サムネイルの URL、再生回数など) | `chrome.storage.session` (メモリ) | API の利用枠の節約 | 取得から 24 時間後、またはブラウザを閉じたとき。期限切れは読み書きのたびと 1 時間ごとに消す |
+| 検索結果のキャッシュ (動画のタイトル、サムネイルの URL、再生回数など) | `chrome.storage.session` (メモリ) | API の利用枠の節約 | 取得から 24 時間を過ぎたものは使わず、次の読み書きか 1 時間ごとの削除で消す。ブラウザを閉じたときにも消える |
 
 結果の画面を開いたまま取得から 24 時間が過ぎると、画面の結果も消え、並べ替えと書き出しもできなくなります。
 
@@ -87,9 +87,9 @@ title: プライバシーポリシー / Privacy Policy
 
 スマホ版は GitHub Pages (`ryo722.github.io`) から配信していました。2026-12-07 に公開を止め、いまは停止のお知らせだけを置いています。公開していた間の扱いは次のとおりです。
 
-- ページを開くと、そのアドレスが GitHub のサーバーに届きました。共有メニューから渡した URL やテキストもページのアドレスの一部として届きました。GitHub による扱いは [GitHub のプライバシーステートメント](https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement)に従います。開発者はこのアクセスの記録を受け取っていません。
+- ページを開くと、そのアドレスが GitHub のサーバーに届きました。共有メニューから渡した URL、テキスト、タイトルもページのアドレスの一部として届きました。GitHub による扱いは [GitHub のプライバシーステートメント](https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement)に従います。開発者はこのアクセスの記録を受け取っていません。
 - API キー、設定、検索結果のキャッシュは、端末のブラウザの `localStorage` に保存していました。これらは利用者がサイトのデータを削除するまで端末に残ります。
-- 画面のファイルは端末のブラウザのキャッシュ (Cache Storage) に保存していました。共有で開いたページのアドレスを含むこともありました。次にスマホ版を開くと、停止のお知らせへの切り替えに合わせて消えます。
+- 画面のファイルは端末のブラウザのキャッシュ (Cache Storage) に保存していました。共有で開いたページのアドレスを含むこともありました。次にスマホ版を開き、停止のお知らせへの更新が端末に届いたときに消えます。開かない端末では残ります。
 - YouTube Data API と YouTube の画像サーバーとの通信は、拡張機能と同じです。
 
 スマホ版のデータを消すには、ホーム画面のアイコンを削除し、ブラウザの設定で `ryo722.github.io` のサイトデータを削除してください。同じアドレスにあるほかのページのデータも一緒に消えます。
@@ -123,7 +123,7 @@ Sections 1–7 describe the current extension (version 1.1). Section 8 covers ve
 | YouTube Data API v3 API key | `chrome.storage.local` (plain text) | Authenticating API requests | You press the delete button or remove the extension |
 | Record of agreement to the Terms of Use and this policy (version and time) | `chrome.storage.local` | Checking whether you have agreed | You remove the extension |
 | Last selected period, number of results and sort order | `chrome.storage.local` | Restoring the screen | You remove the extension |
-| Search result cache (video titles, thumbnail URLs, view counts, etc.) | `chrome.storage.session` (memory) | Saving API quota | 24 hours after retrieval, or when the browser closes. Expired entries are deleted on every read and write and every hour |
+| Search result cache (video titles, thumbnail URLs, view counts, etc.) | `chrome.storage.session` (memory) | Saving API quota | Entries older than 24 hours are no longer used and are deleted at the next read or write or the hourly cleanup. All entries are cleared when the browser closes |
 
 If a results page stays open for more than 24 hours after its results were retrieved, the page clears them and sorting and export stop working.
 
@@ -185,9 +185,9 @@ Version 1.0.0, previously listed in the Chrome Web Store, stored the search resu
 
 The mobile version was served from GitHub Pages (`ryo722.github.io`). It was paused on 2026-12-07, and only a pause notice is served now. While it was available:
 
-- Opening a page sent its address to GitHub's servers. URLs or text shared to the app through the share menu were sent as part of the page address. GitHub's handling follows the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The developer has not received these access records.
+- Opening a page sent its address to GitHub's servers. URLs, text or titles shared to the app through the share menu were sent as part of the page address. GitHub's handling follows the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The developer has not received these access records.
 - The API key, settings and search result cache were stored in the browser's `localStorage` on your device. They remain there until you delete the site data.
-- The app's files were stored in the browser's Cache Storage on your device, sometimes including the address of a page opened through sharing. They are deleted the next time you open the mobile version, when it switches to the pause notice.
+- The app's files were stored in the browser's Cache Storage on your device, sometimes including the address of a page opened through sharing. They are deleted when you next open the mobile version and the pause update reaches your device; on devices where it is never opened again, they remain.
 - Communication with the YouTube Data API and YouTube image servers was the same as in the extension.
 
 To remove the mobile version's data, delete its icon from your home screen and delete the site data for `ryo722.github.io` in your browser settings. This also removes data of other pages at the same address.

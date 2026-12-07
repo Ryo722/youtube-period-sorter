@@ -22,5 +22,5 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 - [プライバシーポリシー](./PRIVACY.md)
 - [README (インストールと API キーの取得)](https://github.com/Ryo722/youtube-period-sorter#readme)
 - [GitHub リポジトリ](https://github.com/Ryo722/youtube-period-sorter)
-- [スマホ版 (PWA) の手順](./MOBILE.md) (公開を止めています)
+- [スマホ版 (PWA) の公開停止と、端末に残ったデータの消し方](./MOBILE.md)
 - [ライセンス (MIT)](https://github.com/Ryo722/youtube-period-sorter/blob/main/LICENSE)

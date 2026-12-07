@@ -19,9 +19,11 @@ a{color:#0969da}
 <p><a href="https://ryo722.github.io/youtube-period-sorter/PRIVACY">プライバシーポリシー / Privacy Policy</a></p>
 <p><a href="https://github.com/Ryo722/youtube-period-sorter">GitHub リポジトリ / Repository</a></p>
 <script>
-// Remove any old service worker and its caches right away (the new sw.js does the same on update).
-if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
-if ("caches" in self) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+// Remove the old mobile version's service worker and caches right away (the new sw.js does the same on update).
+// Only this app's registration and caches: other pages on the same site keep theirs.
+const APP_SCOPE = location.origin + "/youtube-period-sorter/app/";
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.filter(r => r.scope.startsWith(APP_SCOPE)).forEach(r => r.unregister()));
+if ("caches" in self) caches.keys().then(ks => ks.filter(k => k.startsWith("yt-period-sorter-")).forEach(k => caches.delete(k)));
 </script>
 </body>
 </html>
