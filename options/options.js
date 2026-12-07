@@ -3,6 +3,7 @@
 // chrome.* には直接触らず lib/platform/* 経由でストレージ・キャッシュ操作を行う。
 
 import { storage } from "../lib/platform/storage.js";
+import { hasConsent, giveConsent } from "../lib/consent.js";
 import { cacheStats, clearCache } from "../lib/platform/messaging.js";
 import { markPlatform } from "../lib/platform/env.js";
 
@@ -32,6 +33,7 @@ async function loadKey() {
 }
 
 async function saveKey() {
+  if (!(await hasConsent())) return;
   const value = apiKeyInput.value.trim();
   if (!value) {
     setStatus("API キーを入力してください", "error");
@@ -53,6 +55,10 @@ function sanitizeForDisplay(value) {
 }
 
 async function testKey() {
+  if (!(await hasConsent())) {
+    setStatus("先に、拡張機能 (またはスマホ版) の最初の画面で利用規約とプライバシーポリシーに同意してください", "error");
+    return;
+  }
   const key = apiKeyInput.value.trim();
   if (!key) {
     setStatus("API キーを入力してください", "error");
@@ -131,3 +137,17 @@ cacheClearBtn.addEventListener("click", async () => {
 loadKey().catch((err) =>
   console.error("[yt-period-sorter] loadKey failed:", err?.message || err),
 );
+
+// 利用規約とプライバシーポリシーへの同意があるまで、設定 (API キーの保存など) を出さない (lib/consent.js)
+const consentSection = document.getElementById("consent");
+const settingsSection = document.getElementById("settings");
+async function showForConsent() {
+  const agreed = await hasConsent().catch(() => false);
+  consentSection.hidden = agreed;
+  settingsSection.hidden = !agreed;
+}
+document.getElementById("consent-btn").addEventListener("click", async () => {
+  await giveConsent();
+  await showForConsent();
+});
+showForConsent();

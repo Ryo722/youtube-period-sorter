@@ -11,6 +11,12 @@
       <div class="header-inner">
         <h1 id="header-title">期間別人気動画</h1>
         <div class="meta" id="header-meta"></div>
+        <a id="yt-attribution" class="yt-attribution" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>
+          <picture>
+            <source srcset="developed-with-youtube-sentence-case-light.png" media="(prefers-color-scheme: dark)" />
+            <img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" height="64" />
+          </picture>
+        </a>
         <div class="cache-badge" id="cache-badge" hidden></div>
       </div>
       <div class="controls">
@@ -66,8 +72,9 @@
     <footer>
       <small>
         並び順は「再生回数の多い順」(YouTube Data API v3 の statistics.viewCount)。
-        キャッシュは 24 時間有効・最大 30 エントリ保持。
+        キャッシュは 24 時間有効・最大 30 エントリで、ブラウザを閉じると消えます。
       </small>
+      <small><span class="legal"><a href="https://ryo722.github.io/youtube-period-sorter/TERMS" target="_blank" rel="noopener noreferrer">利用規約</a> · <a href="https://ryo722.github.io/youtube-period-sorter/PRIVACY" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 利用規約</a></span></small>
     </footer>
 
     <script src="results.js" type="module"></script>

@@ -18,6 +18,20 @@ import { sanitizeForLog } from "../lib/backend/sanitize.js";
 
 const ALLOWED_TYPES = new Set(["FETCH_POPULAR_VIDEOS", "CLEAR_CACHE", "CACHE_STATS"]);
 
+// キャッシュの保持期間を守る (lib/cache.js)。起動時と更新時に旧版の永続キャッシュと期限切れを消し、
+// ブラウザを閉じずに使い続ける場合に備えて 1 時間ごとにも期限切れを消す。
+const PURGE_ALARM = "purge-expired-cache";
+function scheduleCachePurge() {
+  cache.purgeLegacy().catch(() => {});
+  cache.purgeExpired().catch(() => {});
+  chrome.alarms.create(PURGE_ALARM, { periodInMinutes: 60 });
+}
+chrome.runtime.onStartup.addListener(scheduleCachePurge);
+chrome.runtime.onInstalled.addListener(scheduleCachePurge);
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === PURGE_ALARM) cache.purgeExpired().catch(() => {});
+});
+
 function makeErrorResponse(err) {
   return {
     ok: false,

@@ -1,13 +1,13 @@
 ---
 title: スマホで使う (PWA)
-description: YouTube 期間別人気動画ソーターを iOS / Android のホーム画面にインストールして使う手順
+description: 期間別人気動画ソーターを iOS / Android のホーム画面にインストールして使う手順
 ---
 
 # 📱 スマホで使う (PWA)
 
 > **2026-12-07 から、スマホ版 (PWA) の公開を止めています。** YouTube Data API の利用条件を確認しているためです。下の URL には停止のお知らせだけがあります。以下の手順は、再開したときのために残しています。
 
-YouTube 期間別人気動画ソーターは、Chrome 拡張版に加えて **PWA (Progressive Web App)** としても配布しています。iOS Safari / Android Chrome のホーム画面に追加すると、ネイティブアプリのように単独ウィンドウで起動できます。
+期間別人気動画ソーターは、Chrome 拡張版に加えて **PWA (Progressive Web App)** としても配布しています。iOS Safari / Android Chrome のホーム画面に追加すると、ネイティブアプリのように単独ウィンドウで起動できます。
 
 > **公開URL**: <https://ryo722.github.io/youtube-period-sorter/app/>
 
@@ -95,7 +95,7 @@ PWA は **Web Share Target** に対応しているので、YouTube アプリの�
 
 1. YouTube アプリでチャンネルページ (例: `youtube.com/@mkbhd`) を開く
 2. **「共有」** をタップ
-3. アプリ一覧から **「YouTube 期間別人気動画ソーター」** を選ぶ
+3. アプリ一覧から **「期間別人気動画ソーター」** を選ぶ
 4. PWA がチャンネル名を自動入力した状態で起動 → 期間を選んで「人気順で表示」
 
 > iOS Safari の共有メニューには PWA は登録されません (iOS 側の仕様)。iOS の場合はチャンネル URL をコピーしてから PWA を開いて貼り付けてください。

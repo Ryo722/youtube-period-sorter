@@ -28,7 +28,10 @@ const ASSETS = [
   "./results/results.html",
   "./results/results.css",
   "./results/results.js",
+  "./results/developed-with-youtube-sentence-case-light.png",
+  "./results/developed-with-youtube-sentence-case-dark.png",
   "./lib/cache.js",
+  "./lib/consent.js",
   "./lib/youtube-api.js",
   "./lib/platform/env.js",
   "./lib/platform/storage.js",
@@ -76,6 +79,17 @@ self.addEventListener("fetch", (event) => {
 
   // 同一オリジンのみキャッシュ参照
   if (url.origin !== self.location.origin) return;
+
+  // クエリ付きのリクエスト (チャンネル名、Web Share Target の共有 URL やテキスト) は Cache Storage に保存しない。
+  // ネットワークで取り、オフライン時はクエリなしのページを返す。
+  if (url.search) {
+    event.respondWith(
+      fetch(req).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html")),
+      ),
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((hit) => {

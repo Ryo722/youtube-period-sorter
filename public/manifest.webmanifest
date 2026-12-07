@@ -1,6 +1,6 @@
 {
-  "name": "YouTube 期間別人気動画ソーター",
-  "short_name": "YT 期間ソーター",
+  "name": "期間別人気動画ソーター",
+  "short_name": "期間ソーター",
   "description": "YouTube チャンネルの動画を指定した期間で絞り込み、人気順 (再生回数順) で表示します。",
   "id": "./",
   "start_url": "./",

@@ -10,6 +10,17 @@
     <main>
       <h1>期間別人気動画ソーター</h1>
 
+      <section id="consent" class="consent" hidden>
+        <p>このツールは YouTube API サービスを使って、チャンネルの動画を取得します。</p>
+        <p>
+          使う前に<a href="https://ryo722.github.io/youtube-period-sorter/TERMS" target="_blank" rel="noopener noreferrer">利用規約</a>と<a href="https://ryo722.github.io/youtube-period-sorter/PRIVACY" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>を確認し、同意してください。
+          利用規約に同意すると、<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 利用規約</a>にも同意したことになります。
+          Google によるデータの扱いは<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a>に従います。
+        </p>
+        <button id="consent-btn" type="button">同意して使う</button>
+      </section>
+
+      <div id="app-form" hidden>
       <section class="field">
         <label for="channel-input">チャンネル</label>
         <input
@@ -45,9 +56,11 @@
       <button id="search-btn" type="button">人気順で表示</button>
 
       <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
 
       <footer>
         <a href="#" id="open-options">API キー設定</a>
+        <span class="legal"><a href="https://ryo722.github.io/youtube-period-sorter/TERMS" target="_blank" rel="noopener noreferrer">利用規約</a> · <a href="https://ryo722.github.io/youtube-period-sorter/PRIVACY" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 利用規約</a></span>
       </footer>
     </main>
     <script src="popup.js" type="module"></script>
