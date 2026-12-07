@@ -5,6 +5,8 @@ description: YouTube 期間別人気動画ソーターを iOS / Android のホ�
 
 # 📱 スマホで使う (PWA)
 
+> **2026-12-07 から、スマホ版 (PWA) の公開を止めています。** YouTube Data API の利用条件を確認しているためです。下の URL には停止のお知らせだけがあります。以下の手順は、再開したときのために残しています。
+
 YouTube 期間別人気動画ソーターは、Chrome 拡張版に加えて **PWA (Progressive Web App)** としても配布しています。iOS Safari / Android Chrome のホーム画面に追加すると、ネイティブアプリのように単独ウィンドウで起動できます。
 
 > **公開URL**: <https://ryo722.github.io/youtube-period-sorter/app/>
