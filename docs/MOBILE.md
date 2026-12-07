@@ -6,8 +6,10 @@ description: 期間別人気動画ソーターを iOS / Android のホーム画�
 # 📱 スマホで使う (PWA)
 
 > **2026-12-07 から、スマホ版 (PWA) の公開を止めています。** YouTube Data API の利用条件を確認しているためです。下の URL には停止のお知らせだけがあります。以下の手順は、再開したときのために残しています。
+>
+> スマホ版で保存した API キーと設定は、端末のブラウザに残っています。消し方は下の「スマホ版のデータを消す」を見てください。
 
-期間別人気動画ソーターは、Chrome 拡張版に加えて **PWA (Progressive Web App)** としても配布しています。iOS Safari / Android Chrome のホーム画面に追加すると、ネイティブアプリのように単独ウィンドウで起動できます。
+期間別人気動画ソーターは、Chrome 拡張版に加えて **PWA (Progressive Web App)** としても配布していました。iOS Safari / Android Chrome のホーム画面に追加すると、ネイティブアプリのように単独ウィンドウで起動できます。
 
 > **公開URL**: <https://ryo722.github.io/youtube-period-sorter/app/>
 
@@ -22,7 +24,7 @@ description: 期間別人気動画ソーターを iOS / Android のホーム画�
 | チャンネルの自動検出 (現在のタブ) | ✅ | ⚠️ Web Share Target 経由のみ |
 | 期間 × 人気順の絞り込み | ✅ | ✅ |
 | 並び替え (再生回数 / 高評価 / コメント / 投稿日) | ✅ | ✅ |
-| 24h ローカルキャッシュ | ✅ | ✅ |
+| 取得から 24 時間までのキャッシュ | ✅ | ✅ |
 | CSV / TSV エクスポート | ✅ | ✅ |
 | オフライン起動 (UI のみ。API 通信は要オンライン) | ❌ | ✅ |
 | 「YouTube アプリの共有」から直接呼び出し | ❌ | ✅ (Android) |
@@ -40,7 +42,7 @@ PWA でも **YouTube Data API v3 のキー (無料)** が必須です。下の�
 2. 画面下部 (または上部) の **共有ボタン** (⬆️ の四角) をタップ
 3. メニューを下にスクロール → **「ホーム画面に追加」** をタップ
 4. 名前を確認して **「追加」** をタップ
-5. ホーム画面に YouTube 期間ソーターのアイコンができます
+5. ホーム画面に期間別人気動画ソーターのアイコンができます
 
 > iOS では Safari 経由でしかホーム画面に追加できない仕様です (PWA の OS 制約)。
 
@@ -84,7 +86,7 @@ PWA は YouTube Data API v3 を直接呼び出します。**自分の API キー
 
 ### 通常起動
 
-1. ホーム画面の YouTube 期間ソーターアイコンをタップ
+1. ホーム画面の期間別人気動画ソーターのアイコンをタップ
 2. **チャンネル入力欄に `@handle` または `UC...` を貼り付ける** (拡張版と違いタブの自動検出はないので手動入力)
 3. 期間と件数を選んで **「人気順で表示」**
 4. 結果が表示される。並び替え・エクスポートは結果ページのヘッダーから
@@ -132,16 +134,22 @@ PWA は **Web Share Target** に対応しているので、YouTube アプリの�
 
 ## プライバシー / セキュリティ
 
-- API キーはあなたの端末の `localStorage` にのみ保存されます。サーバには送信しません
-- API 呼び出しは Google (`googleapis.com`) のみ。他のサーバには通信しません
-- ソースコードは [GitHub](https://github.com/Ryo722/youtube-period-sorter) で公開 (MIT)
-- 詳細は [プライバシーポリシー](./PRIVACY.md) を参照
+- スマホ版のページは GitHub Pages (`ryo722.github.io`) から配信していました。ページを開くと、そのアドレスが GitHub のサーバーに届いていました。共有メニューから渡した URL やテキストもページのアドレスの一部として届いていました。開発者はこのアクセスの記録を受け取っていません
+- API キーと設定は、端末のブラウザの `localStorage` に保存していました。開発者には送っていません
+- YouTube Data API (`googleapis.com`) と、サムネイルを出すための YouTube の画像サーバーに通信していました
+- ソースコードは [GitHub](https://github.com/Ryo722/youtube-period-sorter) で公開しています (MIT)
+- 詳しくは [プライバシーポリシー](./PRIVACY.md) の §9 を見てください
+
+## スマホ版のデータを消す
+
+1. ホーム画面のアイコンを削除する
+2. ブラウザの設定で `ryo722.github.io` のサイトデータを削除する。API キー、設定、検索結果のキャッシュが消える。同じアドレスにあるほかのページのデータも一緒に消える
+3. 不要になったキーは [Google Cloud Console](https://console.cloud.google.com/) の「APIとサービス」→「認証情報」で削除できる
 
 ---
 
 ## 参考リンク
 
-- [Chrome ウェブストア (拡張版)](https://chromewebstore.google.com/detail/youtube-%E6%9C%9F%E9%96%93%E5%88%A5%E4%BA%BA%E6%B0%97%E5%8B%95%E7%94%BB%E3%82%BD%E3%83%BC%E3%82%BF%E3%83%BC/gcoblkekjbplafeafmdgcghlcnenfdfp)
 - [README (PC / 拡張版インストール)](https://github.com/Ryo722/youtube-period-sorter#readme)
 - [GitHub リポジトリ](https://github.com/Ryo722/youtube-period-sorter)
 - [プライバシーポリシー](./PRIVACY.md)

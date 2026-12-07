@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "期間別人気動画ソーター",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minimum_chrome_version": "102",
   "description": "YouTube チャンネルの動画を指定した期間で絞り込み、人気順 (再生回数順) で表示します。",
   "permissions": ["storage", "activeTab", "alarms"],

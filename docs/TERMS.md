@@ -4,9 +4,9 @@ title: 利用規約 / Terms of Use
 
 # 利用規約 / Terms of Use
 
-**期間別人気動画ソーター** (YouTube 向けの Chrome 拡張機能とスマホ版 PWA。以下「本ツール」)
+**期間別人気動画ソーター** (YouTube 向けの Chrome 拡張機能。以下「本ツール」。スマホ版 PWA は 2026-12-07 に公開を止めました / A Chrome extension for YouTube, "this tool". The mobile PWA was paused on 2026-12-07)
 
-最終更新日 / Last updated: 2026-12-07
+最終更新日 / Last updated: 2026-12-07 (版 / version 2026-12-07.2)
 
 ---
 
