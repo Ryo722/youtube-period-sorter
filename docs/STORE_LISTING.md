@@ -55,7 +55,7 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 
 【API キーが必要です】
 本拡張機能は Google 公式の YouTube Data API v3 を利用するため、ユーザーご自身で API キーを発行していただく必要があります。
-無料枠 (1 日 10,000 ユニット) があり、通常利用なら十分にカバーできます。
+無料の既定枠 (検索は 1 日 100 回、そのほかは 1 日 10,000 ユニット) があり、通常利用なら十分にカバーできます。
 取得手順は拡張機能のオプション画面に記載しています。
 
 【プライバシー】
@@ -87,7 +87,7 @@ YouTube's native UI doesn't let you filter a channel's videos by "popularity wit
 3. Results open in a new tab
 
 [API key required]
-This extension uses the official YouTube Data API v3, so you need to issue your own API key. The free tier (10,000 units/day) is sufficient for typical use. Setup steps are in the options page.
+This extension uses the official YouTube Data API v3, so you need to issue your own API key. The free default quota (100 searches/day plus 10,000 units/day for other calls) is sufficient for typical use. Setup steps are in the options page.
 
 [Privacy]
 - All data stays in your browser only

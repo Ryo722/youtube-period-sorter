@@ -74,7 +74,7 @@ PWA は YouTube Data API v3 を直接呼び出します。**自分の API キー
 7. キーを貼り付けて **「保存」**
 8. **「テスト」** ボタンで疎通確認
 
-> 無料枠は 1日 10,000 ユニット。50件取得で約 101 ユニット消費するので、毎日数十回叩いても余裕で収まります。
+> 既定の上限 (2026-12 時点) は、`search.list` が 1 日 100 回、そのほかが合わせて 1 日 10,000 ユニットです。キャッシュがないとき、50 件の取得で `search.list` を 1 回使います。1 日に数十回の検索なら収まります。
 
 ---
 
@@ -140,6 +140,6 @@ PWA は **Web Share Target** に対応しているので、YouTube アプリの�
 ## 参考リンク
 
 - [Chrome ウェブストア (拡張版)](https://chromewebstore.google.com/detail/youtube-%E6%9C%9F%E9%96%93%E5%88%A5%E4%BA%BA%E6%B0%97%E5%8B%95%E7%94%BB%E3%82%BD%E3%83%BC%E3%82%BF%E3%83%BC/gcoblkekjbplafeafmdgcghlcnenfdfp)
-- [README (PC / 拡張版インストール)](../README.md)
+- [README (PC / 拡張版インストール)](https://github.com/Ryo722/youtube-period-sorter#readme)
 - [GitHub リポジトリ](https://github.com/Ryo722/youtube-period-sorter)
 - [プライバシーポリシー](./PRIVACY.md)
