@@ -46,6 +46,7 @@ let currentPeriod = "";
 // 開いたままの結果画面も同じく、取得から 24 時間を過ぎた結果を消す (並べ替え・コピー・CSV にも使わない)。
 const RESULT_TTL_MS = 24 * 60 * 60 * 1000;
 let currentDataAt = 0; // 表示中の結果を API から取得した時刻
+let resultsExpired = false; // 期限切れで消したあと、新しい結果を読み込むまで true
 
 const params = new URLSearchParams(location.search);
 const channelInput = params.get("channel") || "";
@@ -78,10 +79,17 @@ document.addEventListener("visibilitychange", () => {
 
 // 表示中の結果が 24 時間を過ぎていたら消して true を返す
 function expireIfStale() {
+  if (resultsExpired) return true;
   if (!currentDataAt || Date.now() - currentDataAt <= RESULT_TTL_MS) return false;
+  // 取得したデータ (動画、チャンネル名、件数、チャンネルへのリンク) をすべて画面とメモリから消す
+  resultsExpired = true;
   currentVideos = [];
   currentDataAt = 0;
+  currentChannelTitle = "";
   listEl.replaceChildren();
+  headerTitle.textContent = "期間別人気動画";
+  headerMeta.textContent = "";
+  ytAttribution.href = "https://www.youtube.com/";
   ytAttribution.hidden = true;
   showError("取得から 24 時間が過ぎたため、結果を消しました。「読み込み」で取り直してください。");
   return true;
@@ -205,6 +213,7 @@ async function load({ forceRefresh }) {
   const { channelTitle, videos, fromCache, cachedAt } = response.data;
   currentChannelTitle = channelTitle;
   currentDataAt = cachedAt || Date.now();
+  resultsExpired = false;
   currentPeriod = period;
   currentVideos = videos.slice();
 
