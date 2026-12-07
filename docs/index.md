@@ -11,7 +11,7 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 
 ## 配布の方法
 
-GitHub だけで配布しています。Chrome ウェブストアには出していません。[README の手順](https://github.com/Ryo722/youtube-period-sorter#readme)でソースを Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
+GitHub だけで配布しています。Chrome ウェブストアには出していません。[Releases](https://github.com/Ryo722/youtube-period-sorter/releases/latest) の ZIP を [README の手順](https://github.com/Ryo722/youtube-period-sorter#readme)で Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
 
 スマホ版 (PWA) は 2026-12-07 に公開を止めました。
 
