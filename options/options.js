@@ -146,6 +146,18 @@ async function showForConsent() {
   consentSection.hidden = agreed;
   settingsSection.hidden = !agreed;
 }
+// 同意していなくても、保存済みのデータは消せるようにする (旧版から更新した利用者向け)
+document.getElementById("consent-delete-btn").addEventListener("click", async () => {
+  const status = document.getElementById("consent-status");
+  try {
+    await storage.remove("apiKey");
+    const res = await clearCache();
+    if (res && res.ok === false) throw new Error(res.error?.message || "cache");
+    status.textContent = "保存済みの API キーとキャッシュを削除しました";
+  } catch (err) {
+    status.textContent = `削除に失敗しました: ${err?.message || err}`;
+  }
+});
 document.getElementById("consent-btn").addEventListener("click", async () => {
   await giveConsent();
   await showForConsent();

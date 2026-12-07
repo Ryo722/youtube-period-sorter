@@ -176,8 +176,9 @@ https://ryo722.github.io/youtube-period-sorter/PRIVACY
 - [x] `docs/PRIVACY.md` の連絡先・リポジトリ URL を設定
 - [x] このファイルの著作者・URL を設定
 - [x] セキュリティレビュー (Claude + Codex の敵対的レビュー) を実施し、Critical/High/Medium をすべて修正
-- [x] `manifest.json` の `version` を `1.0.0` に確定
-- [x] `scripts/build-zip.sh` で配布 ZIP (`dist/youtube-period-sorter-1.0.0.zip`) を生成
+- [x] `manifest.json` の `version` を `1.1.0` に確定 (1.0.0 は 2026-04 に提出済み)
+- [ ] `scripts/build-zip.sh` で配布 ZIP (`dist/youtube-period-sorter-1.1.0.zip`) を生成し、既存のアイテムにアップロード
+- [ ] YouTube API サービスから、利用者のキーで動く形でよいか (開発者ポリシー III.D) の回答を受け取る
 - [ ] GitHub にリポジトリを公開し、Pages を有効化 (Settings → Pages → Source: `main` の `/docs`)
 - [ ] プライバシーポリシー URL (`https://ryo722.github.io/youtube-period-sorter/PRIVACY`) が 200 で開けることを確認
 - [ ] スクリーンショット 1〜5 枚 (1280x800 または 640x400) を `docs/screenshots/` に配置
