@@ -1,3 +1,7 @@
+---
+title: プライバシーポリシー / Privacy Policy
+---
+
 # プライバシーポリシー / Privacy Policy
 
 **YouTube 期間別人気動画ソーター** (以下「本拡張機能」)
