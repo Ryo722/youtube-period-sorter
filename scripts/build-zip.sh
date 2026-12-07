@@ -88,7 +88,7 @@ echo
 echo "次のステップ:"
 echo "  1. Chrome Web Store Developer Dashboard にアクセス"
 echo "     https://chrome.google.com/webstore/devconsole"
-echo "  2. 「新しいアイテム」→ $OUT をアップロード"
+echo "  2. 既存のアイテム (gcoblkekjbplafeafmdgcghlcnenfdfp) の「パッケージ」→ $OUT をアップロード (新しいアイテムは作らない)"
 echo "  3. docs/STORE_LISTING.md の内容を入力欄に貼り付け"
 echo "  4. docs/screenshots/ のスクリーンショットをアップロード"
 echo "  5. 公開申請 → 審査結果を待つ (通常 1〜数日)"

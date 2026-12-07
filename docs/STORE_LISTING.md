@@ -1,7 +1,8 @@
 # Chrome Web Store 掲載用テキスト
 
 > Web Store の Developer Dashboard で登録時にコピペで使えるドラフト。
-> プライバシーポリシー URL は GitHub Pages 公開後に有効化される (公開前は 404)。
+>
+> 現状 (2026-12-07): 既存のアイテム `gcoblkekjbplafeafmdgcghlcnenfdfp` (1.0.0) の掲載は表示されない。ストアの更新サーバーは `_policy_violation="true"` を返す。違反の理由は未確認。再提出は、下の「掲載停止の調べ方」で理由を確かめ、YouTube API サービスから利用者のキーで動く形 (開発者ポリシー III.D) についての回答を受け取り、所有者が承認してからにする。
 
 ---
 
@@ -13,7 +14,7 @@
 
 英語名 (任意):
 ```
-Period Popular Video Sorter
+Period-based Popular Video Sorter
 ```
 
 > YouTube のブランドガイドラインにより、名前に「YouTube」や「YT」を入れない。説明文で「YouTube 向け」と書くのは構わない。
@@ -45,8 +46,8 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
   再生回数 / 高評価 / コメント数 / 投稿日 (新しい順)
 ■ 件数選択
   最大 100 件まで
-■ 24 時間ローカルキャッシュ
-  同じ条件の再検索は API クォータを消費しません
+■ キャッシュ
+  同じ条件の再検索は、ブラウザを開いている間、取得から 24 時間まで API の利用枠を使いません
 ■ エクスポート
   CSV ダウンロード / TSV クリップボードコピー (Google スプレッドシートに直接貼付可)
 
@@ -61,6 +62,7 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 取得手順は拡張機能のオプション画面に記載しています。
 
 【プライバシー】
+- 無料です。広告、解析、トラッキングはありません
 - すべての情報はお使いのブラウザ内にのみ保存されます
 - 本拡張機能の開発者にはデータが一切送信されません
 - 通信先は Google が提供する YouTube Data API v3 (https://www.googleapis.com/youtube/v3/) と、サムネイル画像を表示するための YouTube の画像サーバーです。API にはご自身が発行した API キーで認証します
@@ -80,7 +82,7 @@ YouTube's native UI doesn't let you filter a channel's videos by "popularity wit
 - Period presets: 24h / 1w / 1m / 3m / 6m / 1y / all time
 - Sort by: views / likes / comments / publish date
 - Up to 100 results per query
-- 24h local cache to save API quota
+- Session-only cache (up to 24 hours) to save API quota
 - Export to CSV / copy as TSV for spreadsheets
 
 [How to use]
@@ -92,6 +94,7 @@ YouTube's native UI doesn't let you filter a channel's videos by "popularity wit
 This extension uses the official YouTube Data API v3, so you need to issue your own API key. The free default quota (100 searches/day plus 10,000 units/day for other calls) is sufficient for typical use. Setup steps are in the options page.
 
 [Privacy]
+- Free, with no ads, analytics or tracking
 - All data stays in your browser only
 - Nothing is sent to the developer of this extension
 - It connects only to Google's YouTube Data API v3 (https://www.googleapis.com/youtube/v3/), authenticated with your own API key, and to YouTube image servers for thumbnails
@@ -150,7 +153,7 @@ Sort and display videos of a specified YouTube channel by metrics such as view c
 | ウェブ履歴 (Web history) | 拡張アイコンを押したときに開いているタブの URL | YouTube のチャンネルページなら、そのチャンネル名を入力欄に入れ、検索のために YouTube Data API に送る。URL は保存しない |
 | ウェブサイトのコンテンツ (Website content) | 取得した動画のタイトル、サムネイルの URL、再生回数など | 結果の表示と、24 時間のキャッシュ (メモリのみ)。サムネイルは YouTube の画像サーバーから読み込む |
 
-API キー、設定、同意の記録はユーザーのブラウザ内にだけ保存し、開発者には送らない。
+API キー、設定、同意の記録はユーザーのブラウザ内にだけ保存し、開発者には送らない。書き出し (CSV のダウンロード、TSV のコピー) は、ユーザーの操作で端末に保存するもので、開発者にも Google にも送らない。
 
 - 認定 (3 項目すべてにチェック): 承認されたユースケース以外でユーザーデータを販売・転送しない / 単一の目的と関係のない用途に使わない / 信用力の判断や貸付に使わない。
 - プライバシーポリシーに Limited Use の宣言を記載済み (docs/PRIVACY.md §6)。
@@ -170,17 +173,28 @@ https://ryo722.github.io/youtube-period-sorter/PRIVACY
 
 ---
 
+## 掲載停止の調べ方 (所有者が行う)
+
+ストアの公式の説明 ([審査の流れ](https://developer.chrome.com/docs/webstore/review-process)、[違反の対処](https://developer.chrome.com/docs/webstore/troubleshooting)) による。
+
+1. 掲載者のメールアドレス (この拡張の連絡先) で、Chrome Web Store からのメールを探す。迷惑メールとゴミ箱も見る。却下と掲載停止のメールには、違反したポリシーが書かれている。
+2. [Developer Dashboard](https://chrome.google.com/webstore/devconsole/) にログインし、アイテム `gcoblkekjbplafeafmdgcghlcnenfdfp` の詳細ページで状態と理由を見る。ログインした状態でストアの掲載ページを開くと、掲載停止の警告が上部に出る。アカウントのページで、アカウント自体に制限がないかも見る。
+3. 理由が分かったら、直して既存のアイテムに新しいバージョンを出すか、詳細ページの「Appeal」(異議申し立て) を使う。アカウントの停止なら、アカウントのページの「Appeal」を使う。どちらにも当たらない質問は [One Stop Support](https://support.google.com/chrome_webstore/contact/one_stop_support) から送る。
+4. 新しいアイテムとして出し直さない。ストアは制限や処分を回避しようとする行為をアカウントの停止の対象にしている。
+5. 理由が YouTube API の使い方に関わるなら、YouTube API サービスの回答を待ってから直す。
+
 ## 投稿前チェックリスト
 
 - [x] `LICENSE` の著作者名を Ryo722 に設定
 - [x] `docs/PRIVACY.md` の連絡先・リポジトリ URL を設定
 - [x] このファイルの著作者・URL を設定
 - [x] セキュリティレビュー (Claude + Codex の敵対的レビュー) を実施し、Critical/High/Medium をすべて修正
-- [x] `manifest.json` の `version` を `1.1.0` に確定 (1.0.0 は 2026-04 に提出済み)
-- [ ] `scripts/build-zip.sh` で配布 ZIP (`dist/youtube-period-sorter-1.1.0.zip`) を生成し、既存のアイテムにアップロード
+- [x] GitHub Pages を有効化し、プライバシーポリシー (`https://ryo722.github.io/youtube-period-sorter/PRIVACY`) と利用規約 (`/TERMS`) が 200 で開けることを確認 (2026-12-07)
+- [x] `manifest.json` の `version` を `1.1.1` に確定 (1.0.0 は 2026-04 に提出済み。1.1.0 はストアに出していない)
+- [ ] 上の「掲載停止の調べ方」で、停止の理由を確かめる
 - [ ] YouTube API サービスから、利用者のキーで動く形でよいか (開発者ポリシー III.D) の回答を受け取る
-- [ ] GitHub にリポジトリを公開し、Pages を有効化 (Settings → Pages → Source: `main` の `/docs`)
-- [ ] プライバシーポリシー URL (`https://ryo722.github.io/youtube-period-sorter/PRIVACY`) が 200 で開けることを確認
-- [ ] スクリーンショット 1〜5 枚 (1280x800 または 640x400) を `docs/screenshots/` に配置
-- [ ] Chrome Web Store Developer Dashboard ($5 USD 一回払い) で新規アイテム登録
-- [ ] アップロード → 審査提出 (通常 1〜数日)
+- [ ] 所有者が再提出を承認する
+- [ ] スクリーンショットを 1.1 系の画面 (新しい名前、同意画面、「Developed with YouTube」のロゴ) で撮り直し、`docs/screenshots/` に置く (1280x800 または 640x400、1〜5 枚)
+- [ ] `scripts/build-zip.sh` で配布 ZIP (`dist/youtube-period-sorter-1.1.1.zip`) を作る
+- [ ] 既存のアイテムの「パッケージ」に ZIP をアップロードし、掲載情報 (名前、説明、単一目的、権限の理由、データの使用、プライバシーポリシーの URL) をこのファイルの内容に合わせる
+- [ ] 審査に出す (通常 1〜数日)
