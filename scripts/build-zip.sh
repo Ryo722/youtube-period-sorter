@@ -85,7 +85,7 @@ COUNT=$(unzip -Z1 "$OUT" | wc -l | tr -d ' ')
 echo
 echo "サイズ: $SIZE / ファイル数: $COUNT"
 echo
-echo "次のステップ (YouTube API サービスの回答と所有者の承認のあとだけ。docs/STORE_LISTING.md の投稿前チェックリストを先に済ませる):"
+echo "次のステップ (YouTube API サービスが利用者のキーで動く形を認め、所有者が承認したあとだけ。docs/STORE_LISTING.md の投稿前チェックリストを先に済ませる):"
 echo "  1. Chrome Web Store Developer Dashboard にアクセス"
 echo "     https://chrome.google.com/webstore/devconsole"
 echo "  2. 既存のアイテム (gcoblkekjbplafeafmdgcghlcnenfdfp) の「パッケージ」→ $OUT をアップロード (新しいアイテムは作らない)"

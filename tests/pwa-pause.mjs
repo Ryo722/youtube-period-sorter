@@ -26,7 +26,7 @@ await writeFile(join(site, "other-app", "index.html"), "<!doctype html><title>ot
 await writeFile(join(site, "other-app", "sw.js"), "self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));");
 
 const port = 8800 + Math.floor(Math.random() * 90);
-const http = spawn("python3", ["-u", "-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", site], {stdio: "ignore"});
+const http = spawn("python3", [join(REPO, "tests", "no-cache-server.py"), String(port), site], {stdio: "ignore"});
 for (let i = 0; i < 40; i++) { await sleep(150); try { await fetch(`http://127.0.0.1:${port}/`); break; } catch {} }
 const profile = await mkdtemp(join(tmpdir(), "pwa-pause-"));
 const dbg = 9700 + Math.floor(Math.random() * 90);
@@ -54,10 +54,7 @@ try {
   await cp(join(REPO, "docs"), root, {recursive: true});
   await send("Page.navigate", {url: `${BASE}/popup/popup.html`});
   await sleep(500);
-  // Browsers check for a new worker on navigation, but Chrome may defer that check. While the old registration is
-  // still there, each poll asks for the check, so the test does not depend on the browser's scheduling.
-  // What is tested is what the new worker does once it runs.
-  check("after the update: the sorter's caches and service worker are gone", await waitFor(`${sorterRegs}.then(rs => { rs.forEach(r => r.update().catch(() => {})); return rs.length === 0; }).then(ok => ok && caches.keys().then(ks => !ks.some(k => k.startsWith('yt-period-sorter-'))))`, 30000));
+  check("after the update: the sorter's caches and service worker are gone", await waitFor(`${sorterRegs}.then(rs => rs.length === 0).then(ok => ok && caches.keys().then(ks => !ks.some(k => k.startsWith('yt-period-sorter-'))))`, 30000));
   await send("Page.navigate", {url: `${BASE}/popup/popup.html`});
   check("the old entry page now shows the pause notice", await waitFor("/スマホ版の公開を停止しました/.test(document.body.textContent) && /サイトデータを削除/.test(document.body.textContent)"));
   await send("Page.navigate", {url: `${BASE}/`});

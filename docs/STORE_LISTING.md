@@ -63,7 +63,7 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 
 【プライバシー】
 - 無料です。広告、解析、トラッキングはありません
-- API キー、設定、同意の記録はお使いのブラウザ内に保存します。検索結果は、ブラウザを開いている間だけ (取得から 24 時間まで) 保持します
+- API キー、設定、同意の記録はお使いのブラウザ内に保存します。検索結果はブラウザを開いている間だけ保持し、取得から 24 時間を過ぎたものは使わずに、次の読み書きか 1 時間ごとの削除で消します
 - 書き出した CSV ファイルとコピーした内容の保存先と扱いは、利用者が決めます
 - 本拡張機能の開発者にはデータが一切送信されません
 - 通信先は Google が提供する YouTube Data API v3 (https://www.googleapis.com/youtube/v3/) と、サムネイル画像を表示するための YouTube の画像サーバーです。API にはご自身が発行した API キーで認証します
@@ -96,7 +96,7 @@ This extension uses the official YouTube Data API v3, so you need to issue your 
 
 [Privacy]
 - Free, with no ads, analytics or tracking
-- The API key, settings and agreement record are stored in your browser. Search results are kept only while the browser is open (up to 24 hours after retrieval)
+- The API key, settings and agreement record are stored in your browser. Search results are kept only while the browser is open; results older than 24 hours are no longer used and are deleted at the next read or write or the hourly cleanup
 - You decide where exported CSV files and copied results go and how they are used
 - Nothing is sent to the developer of this extension
 - It connects only to Google's YouTube Data API v3 (https://www.googleapis.com/youtube/v3/), authenticated with your own API key, and to YouTube image servers for thumbnails
@@ -194,7 +194,7 @@ https://ryo722.github.io/youtube-period-sorter/PRIVACY
 - [x] GitHub Pages を有効化し、プライバシーポリシー (`https://ryo722.github.io/youtube-period-sorter/PRIVACY`) と利用規約 (`/TERMS`) が 200 で開けることを確認 (2026-12-07)
 - [x] `manifest.json` の `version` を `1.1.1` に確定 (1.0.0 は 2026-04 に提出済み。1.1.0 はストアに出していない)
 - [ ] 上の「掲載停止の調べ方」で、停止の理由を確かめる
-- [ ] YouTube API サービスから、利用者のキーで動く形でよいか (開発者ポリシー III.D) の回答を受け取る
+- [ ] YouTube API サービスから、利用者のキーで動く形でよいか (開発者ポリシー III.D) の回答を受け取る。認められなければ再提出しない
 - [ ] 所有者が再提出を承認する
 - [ ] スクリーンショットを 1.1 系の画面 (新しい名前、同意画面、「Developed with YouTube」のロゴ) で撮り直し、`docs/screenshots/` に置く (1280x800 または 640x400、1〜5 枚)
 - [ ] `scripts/build-zip.sh` で配布 ZIP (`dist/youtube-period-sorter-1.1.1.zip`) を作る
