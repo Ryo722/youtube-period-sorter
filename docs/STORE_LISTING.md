@@ -8,13 +8,15 @@
 ## 拡張機能名 (Name) — 最大 75 文字
 
 ```
-YouTube 期間別人気動画ソーター
+期間別人気動画ソーター
 ```
 
 英語名 (任意):
 ```
-YouTube Period Popular Sorter
+Period Popular Video Sorter
 ```
+
+> YouTube のブランドガイドラインにより、名前に「YouTube」や「YT」を入れない。説明文で「YouTube 向け」と書くのは構わない。
 
 ## 概要 (Summary) — 最大 132 文字
 
@@ -61,7 +63,7 @@ YouTube の公式 UI には「特定の期間」かつ「人気順」で動画�
 【プライバシー】
 - すべての情報はお使いのブラウザ内にのみ保存されます
 - 本拡張機能の開発者にはデータが一切送信されません
-- 通信先は Google が提供する YouTube Data API v3 (https://www.googleapis.com/youtube/v3/) のみで、ご自身が発行した API キーで認証します
+- 通信先は Google が提供する YouTube Data API v3 (https://www.googleapis.com/youtube/v3/) と、サムネイル画像を表示するための YouTube の画像サーバーです。API にはご自身が発行した API キーで認証します
 - 詳細: https://ryo722.github.io/youtube-period-sorter/PRIVACY
 
 【ソースコード】
@@ -92,7 +94,7 @@ This extension uses the official YouTube Data API v3, so you need to issue your 
 [Privacy]
 - All data stays in your browser only
 - Nothing is sent to the developer of this extension
-- The only external endpoint is Google's YouTube Data API v3 (https://www.googleapis.com/youtube/v3/), authenticated with your own API key
+- It connects only to Google's YouTube Data API v3 (https://www.googleapis.com/youtube/v3/), authenticated with your own API key, and to YouTube image servers for thumbnails
 - Details: https://ryo722.github.io/youtube-period-sorter/PRIVACY
 
 [Open source]
@@ -128,12 +130,30 @@ Sort and display videos of a specified YouTube channel by metrics such as view c
 
 | 権限 | 正当化文 (日本語) | Justification (English) |
 |---|---|---|
-| `storage` | API キー (ユーザーが発行) と検索結果のキャッシュをブラウザ内に保存するために必要です。 | Required to store the user-issued API key and cached query results within the browser. |
+| `storage` | API キー (ユーザーが発行) と設定をブラウザ内に保存し、検索結果のキャッシュをブラウザのセッションの間だけ保持するために必要です。 | Required to store the user-issued API key and settings in the browser, and to keep cached results only for the browser session. |
+| `alarms` | 拡張の画面を閉じている間も、24 時間を過ぎた検索結果のキャッシュを 1 時間ごとに削除するために必要です (YouTube API のデータ保存期間の制限を守るため)。 | Required to delete cached results older than 24 hours every hour, even while the extension's pages are closed, to keep within YouTube API data-retention limits. |
 | `activeTab` | ユーザーが拡張アイコンをクリックした際、開いている YouTube チャンネルページの URL を読み取り、チャンネル名を自動入力するために必要です。 | Required to read the URL of the active YouTube channel tab the moment the user clicks the extension icon, in order to auto-fill the channel name. |
 | `Host permission: https://www.googleapis.com/youtube/v3/*` | YouTube Data API v3 にチャンネル・動画情報のリクエストを送信するために必要です。 | Required to send requests for channel and video information to the YouTube Data API v3. |
 
 「リモートコード (Remote Code)」の使用: **なし** (No)
 本拡張機能は外部スクリプトを動的に読み込みません。
+
+---
+
+## データの使用 (Privacy practices の「データの使用」欄)
+
+開発者のサーバーはなく、開発者は何も受け取らない。ただし、次の情報は機能のためにブラウザから Google と YouTube に送られる。審査で「収集」に当たると判断されうるので、該当する区分を申告しておくのが安全 (最終的な選択は所有者がダッシュボードで行う)。
+
+| 区分 (ダッシュボードの項目) | 扱う情報 | 送り先と目的 |
+|---|---|---|
+| 認証情報 (Authentication information) | ユーザーが発行した API キー | YouTube Data API へのリクエストの認証。ブラウザ内に保存し、Google にだけ送る |
+| ウェブ履歴 (Web history) | 拡張アイコンを押したときに開いているタブの URL | YouTube のチャンネルページなら、そのチャンネル名を入力欄に入れ、検索のために YouTube Data API に送る。URL は保存しない |
+| ウェブサイトのコンテンツ (Website content) | 取得した動画のタイトル、サムネイルの URL、再生回数など | 結果の表示と、24 時間のキャッシュ (メモリのみ)。サムネイルは YouTube の画像サーバーから読み込む |
+
+API キー、設定、同意の記録はユーザーのブラウザ内にだけ保存し、開発者には送らない。
+
+- 認定 (3 項目すべてにチェック): 承認されたユースケース以外でユーザーデータを販売・転送しない / 単一の目的と関係のない用途に使わない / 信用力の判断や貸付に使わない。
+- プライバシーポリシーに Limited Use の宣言を記載済み (docs/PRIVACY.md §6)。
 
 ---
 

@@ -8,9 +8,17 @@ import { storage } from "../lib/platform/storage.js";
 import { getActiveYouTubeChannel } from "../lib/platform/tabs.js";
 import { openResultsPage, openOptions } from "../lib/platform/runtime.js";
 import { isExtension, markPlatform } from "../lib/platform/env.js";
+import { hasConsent, giveConsent } from "../lib/consent.js";
+import { purgeExpired, purgeLegacy } from "../lib/cache.js";
 
 // CSS のレスポンシブ条件分岐で参照するため、html 要素に platform 属性を付与する。
 markPlatform();
+
+// PWA モードではページを開くたびに、旧版の永続キャッシュと期限切れのキャッシュを消す (拡張モードは service worker が行う)。
+if (!isExtension()) {
+  purgeLegacy().catch(() => {});
+  purgeExpired().catch(() => {});
+}
 
 // PWA モードでのみ Service Worker を登録 (拡張モードでは manifest.json で自動登録される)。
 // scope を popup/ ではなくサイトルート (../) に揃えることで、results / options / icons など
@@ -30,6 +38,9 @@ const maxSelect = document.getElementById("max-select");
 const searchBtn = document.getElementById("search-btn");
 const status = document.getElementById("status");
 const openOptionsLink = document.getElementById("open-options");
+const consentSection = document.getElementById("consent");
+const appForm = document.getElementById("app-form");
+const consentBtn = document.getElementById("consent-btn");
 
 async function init() {
   try {
@@ -98,6 +109,20 @@ openOptionsLink.addEventListener("click", (e) => {
   openOptions();
 });
 
-init().catch((err) =>
+// 利用規約とプライバシーポリシーへの同意があるまで、検索フォームを出さない (lib/consent.js)
+async function start() {
+  const agreed = await hasConsent().catch(() => false);
+  consentSection.hidden = agreed;
+  appForm.hidden = !agreed;
+  if (agreed) await init();
+}
+
+consentBtn.addEventListener("click", async () => {
+  await giveConsent();
+  await start();
+  channelInput.focus();
+});
+
+start().catch((err) =>
   console.error("[yt-period-sorter] popup init failed:", err?.message || err),
 );

@@ -25,6 +25,7 @@ const SORT_LABEL = {
 const $ = (id) => document.getElementById(id);
 const headerTitle = $("header-title");
 const headerMeta = $("header-meta");
+const ytAttribution = $("yt-attribution");
 const cacheBadge = $("cache-badge");
 const periodSelect = $("period-select");
 const maxSelect = $("max-select");
@@ -41,6 +42,10 @@ const listEl = $("video-list");
 let currentVideos = []; // 表示中の動画 (ソート後)
 let currentChannelTitle = "";
 let currentPeriod = "";
+// YouTube API Services Developer Policies は API データの保存を最大 30 日に限る。キャッシュは 24 時間で消すので、
+// 開いたままの結果画面も同じく、取得から 24 時間を過ぎた結果を消す (並べ替え・コピー・CSV にも使わない)。
+const RESULT_TTL_MS = 24 * 60 * 60 * 1000;
+let currentDataAt = 0; // 表示中の結果を API から取得した時刻
 
 const params = new URLSearchParams(location.search);
 const channelInput = params.get("channel") || "";
@@ -66,6 +71,21 @@ sortSelect.addEventListener("change", () => {
 });
 copyBtn.addEventListener("click", onCopy);
 csvBtn.addEventListener("click", onDownloadCsv);
+setInterval(expireIfStale, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) expireIfStale();
+});
+
+// 表示中の結果が 24 時間を過ぎていたら消して true を返す
+function expireIfStale() {
+  if (!currentDataAt || Date.now() - currentDataAt <= RESULT_TTL_MS) return false;
+  currentVideos = [];
+  currentDataAt = 0;
+  listEl.replaceChildren();
+  ytAttribution.hidden = true;
+  showError("取得から 24 時間が過ぎたため、結果を消しました。「読み込み」で取り直してください。");
+  return true;
+}
 
 async function loadInitialSort() {
   const { lastSort } = await storage.get("lastSort");
@@ -184,10 +204,16 @@ async function load({ forceRefresh }) {
 
   const { channelTitle, videos, fromCache, cachedAt } = response.data;
   currentChannelTitle = channelTitle;
+  currentDataAt = cachedAt || Date.now();
   currentPeriod = period;
   currentVideos = videos.slice();
 
   headerTitle.textContent = `${channelTitle} の人気動画`;
+  // YouTube Branding Guidelines: the logo links back to YouTube content (this channel on YouTube)
+  if (response.data.channelId) {
+    ytAttribution.href = `https://www.youtube.com/channel/${encodeURIComponent(response.data.channelId)}`;
+    ytAttribution.hidden = false;
+  }
   headerMeta.textContent = `${PERIOD_LABEL[period] || period} ・ ${videos.length} 件 (最大 ${maxResults})`;
   updateCacheBadge({ fromCache, cachedAt });
 
@@ -200,6 +226,7 @@ async function load({ forceRefresh }) {
 }
 
 function applySortAndRender() {
+  if (expireIfStale()) return;
   const sortKey = sortSelect.value;
   const sorted = currentVideos.slice().sort((a, b) => {
     if (sortKey === "publishedAt") {
@@ -409,7 +436,7 @@ function buildFilename(ext) {
 }
 
 async function onCopy() {
-  if (currentVideos.length === 0) {
+  if (expireIfStale() || currentVideos.length === 0) {
     showToast("コピーする項目がありません", "error");
     return;
   }
@@ -423,7 +450,7 @@ async function onCopy() {
 }
 
 function onDownloadCsv() {
-  if (currentVideos.length === 0) {
+  if (expireIfStale() || currentVideos.length === 0) {
     showToast("ダウンロードする項目がありません", "error");
     return;
   }
