@@ -1,5 +1,5 @@
 #!/bin/bash
-# Chrome Web Store 提出用 ZIP を生成する
+# 配布用 ZIP を生成する (GitHub の Releases に添付する)
 # Usage: ./scripts/build-zip.sh
 #
 # 出力: dist/youtube-period-sorter-<version>.zip
@@ -22,12 +22,12 @@ fi
 OUT="$DIST/youtube-period-sorter-${VERSION}.zip"
 rm -f "$OUT"
 
-# Chrome Web Store 提出用に含めるもの
+# 配布用 ZIP に含めるもの
 #   - manifest.json
 #   - 各エントリーポイント (popup/, options/, results/, background/)
 #   - lib/ アイコン
 # 含めないもの
-#   - docs/, scripts/, dist/, README.md, LICENSE (ストア掲載で別途)
+#   - docs/, scripts/, tests/, dist/, README.md, LICENSE (リポジトリで公開している)
 #   - .git, .DS_Store, *.svg, build.sh
 #   - icon.svg は同梱不要 (PNG だけあれば動く)
 
@@ -85,10 +85,5 @@ COUNT=$(unzip -Z1 "$OUT" | wc -l | tr -d ' ')
 echo
 echo "サイズ: $SIZE / ファイル数: $COUNT"
 echo
-echo "次のステップ (YouTube API サービスが利用者のキーで動く形を認め、所有者が承認したあとだけ。docs/STORE_LISTING.md の投稿前チェックリストを先に済ませる):"
-echo "  1. Chrome Web Store Developer Dashboard にアクセス"
-echo "     https://chrome.google.com/webstore/devconsole"
-echo "  2. 既存のアイテム (gcoblkekjbplafeafmdgcghlcnenfdfp) の「パッケージ」→ $OUT をアップロード (新しいアイテムは作らない)"
-echo "  3. docs/STORE_LISTING.md の内容を入力欄に貼り付け"
-echo "  4. 1.1 系の画面で撮り直したスクリーンショットをアップロード (docs/screenshots/ の画像は 1.0.0 のもの)"
-echo "  5. 公開申請 → 審査結果を待つ (通常 1〜数日)"
+echo "配布: GitHub の Releases でタグ v${VERSION} のリリースを作り、この ZIP を添付する。"
+echo "Chrome ウェブストアには出していない。"

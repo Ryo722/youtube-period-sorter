@@ -5,7 +5,7 @@ description: 期間別人気動画ソーターのスマホ版 (PWA) の公開を
 
 # スマホ版 (PWA) の公開停止
 
-2026-12-07 に、スマホ版 (PWA) の公開を止めました。YouTube Data API の利用条件を確認しているためです。<https://ryo722.github.io/youtube-period-sorter/app/> には停止のお知らせだけを置いています。再開するかどうかは YouTube の回答を見て決めます。インストールの手順は載せていません (以前の手順はリポジトリの履歴にあります)。
+2026-12-07 に、スマホ版 (PWA) の公開を止めました。いまは Chrome 拡張版だけを GitHub で配布しています。<https://ryo722.github.io/youtube-period-sorter/app/> には停止のお知らせだけを置いています。再開の予定はありません。インストールの手順は載せていません (以前の手順はリポジトリの履歴にあります)。
 
 Chrome 拡張版の使い方は [README](https://github.com/Ryo722/youtube-period-sorter#readme) を見てください。
 

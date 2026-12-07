@@ -7,16 +7,17 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 - [利用規約](https://ryo722.github.io/youtube-period-sorter/TERMS)
 - [プライバシーポリシー](https://ryo722.github.io/youtube-period-sorter/PRIVACY)
 
-## 現在の状態 (2026-12-07)
+## 配布の方法
 
-- Chrome ウェブストアの掲載はいま表示されません。ストアの更新サーバーはこの拡張について `_policy_violation="true"` (ポリシー違反) を返しますが、理由はまだ確認できていません。
-- このリポジトリの 1.1 系は YouTube API サービスの規約に合わせて直したバージョンです。ストアにはまだ出していません。
-- 利用者が自分の API キーを入れて使う今の方式が、YouTube API サービスの開発者ポリシー (III.D) で認められるかを YouTube に確認する予定です。回答が出るまで、ストアへの再提出はしません。
-- スマホ版 (PWA) は 2026-12-07 に公開を止めました ([docs/MOBILE.md](docs/MOBILE.md))。
+この拡張は GitHub だけで配布しています。Chrome ウェブストアには出していません (以前ストアに出していた 1.0.0 の掲載は、いま表示されません)。下の手順でソースを Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
 
-## インストール (ソースから読み込む)
+使う前の同意、「Developed with YouTube」のロゴ、取得から 24 時間でのキャッシュの削除など、YouTube API サービスの規約に合わせた対応を入れています。キーの管理と、Google の規約と利用枠の範囲で使うことは、[利用規約](https://ryo722.github.io/youtube-period-sorter/TERMS)のとおり利用者の責任です。
 
-ストアの掲載が表示されない間は、ソースを Chrome に読み込んで使います。Chrome 102 以降が必要です。
+スマホ版 (PWA) は 2026-12-07 に公開を止めました ([docs/MOBILE.md](docs/MOBILE.md))。
+
+## インストール
+
+ソースを Chrome に読み込んで使います。Chrome 102 以降が必要です。
 
 1. このリポジトリを手元に置く (`git clone`、または GitHub の「Code」→「Download ZIP」で取得して展開)
 2. Chrome で `chrome://extensions/` を開く
@@ -95,8 +96,8 @@ results/                       # 結果の一覧 (新しいタブ)
 background/service-worker.js   # API 呼び出しの中継と、期限切れキャッシュの定期削除
 lib/                           # API の呼び出し、キャッシュ、同意の記録、拡張とスマホ版の差の吸収
 public/                        # スマホ版 (PWA) 専用のファイル (公開停止中)
-docs/                          # GitHub Pages (利用規約、プライバシーポリシー、ストア掲載文の下書き)
-scripts/                       # ストア提出用 ZIP とスマホ版の生成
+docs/                          # GitHub Pages (利用規約、プライバシーポリシー、スマホ版の停止のお知らせ)
+scripts/                       # 配布用 ZIP とスマホ版の生成
 tests/                         # 試験 (下の「試験」を参照)
 ```
 
@@ -110,7 +111,7 @@ node tests/e2e.mjs        # headless Chrome で拡張とスマホ版のビルド
 node tests/pwa-pause.mjs  # 旧スマホ版を入れた端末が停止のお知らせに切り替わり、同じサイトのほかのページのデータが残るか
 ```
 
-`tests/pwa-pause.mjs` は、試験用のサーバー `tests/no-cache-server.py` でファイルを配ります。`tests/e2e.mjs` と `tests/pwa-pause.mjs` には、macOS の Google Chrome (ほかの OS では環境変数 `CHROME` で場所を指定) と python3 が要ります。`tests/e2e.mjs` は、YouTube API と画像サーバーへの通信を Chrome の中で止め、決まった応答を返します。スマホ版は一時フォルダにビルドしてから試します。`EXT_DIR` に展開したストア提出用 ZIP を指定すると、その中身の拡張で試します。
+`tests/pwa-pause.mjs` は、試験用のサーバー `tests/no-cache-server.py` でファイルを配ります。`tests/e2e.mjs` と `tests/pwa-pause.mjs` には、macOS の Google Chrome (ほかの OS では環境変数 `CHROME` で場所を指定) と python3 が要ります。`tests/e2e.mjs` は、YouTube API と画像サーバーへの通信を Chrome の中で止め、決まった応答を返します。スマホ版は一時フォルダにビルドしてから試します。`EXT_DIR` に展開した配布用 ZIP を指定すると、その中身の拡張で試します。
 
 ## 保守の方針
 
