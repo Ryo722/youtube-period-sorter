@@ -2,7 +2,7 @@
 
 > Web Store の Developer Dashboard で登録時にコピペで使えるドラフト。
 >
-> 現状 (2026-12-07): 既存のアイテム `gcoblkekjbplafeafmdgcghlcnenfdfp` (1.0.0) の掲載は表示されない。ストアの更新サーバーは `_policy_violation="true"` を返す。違反の理由は未確認。再提出は、下の「掲載停止の調べ方」で理由を確かめ、YouTube API サービスから利用者のキーで動く形 (開発者ポリシー III.D) についての回答を受け取り、所有者が承認してからにする。
+> 現状 (2026-12-07): 既存のアイテム `gcoblkekjbplafeafmdgcghlcnenfdfp` (1.0.0) の掲載は表示されない。ストアの更新サーバーは `_policy_violation="true"` を返す。違反の理由は未確認。再提出は、下の「掲載停止の調べ方」で理由を確かめたうえで、YouTube API サービスが利用者のキーで動く形 (開発者ポリシー III.D) を認め、所有者が承認した場合に限る。
 
 ---
 
@@ -28,7 +28,7 @@ YouTube チャンネルの動画を「期間 × 再生回数」で絞り込み�
 
 English:
 ```
-Sort YouTube channel videos by views, likes, or comments — within a preset time range (24h to all time). View up to 100 results per channel.
+Sort up to 100 videos from a YouTube channel by views, likes, or comments within a preset time range.
 ```
 
 ## 詳細説明 (Description)
