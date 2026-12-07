@@ -9,7 +9,7 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 
 ## 配布の方法
 
-この拡張は GitHub だけで配布しています。Chrome ウェブストアには出していません (以前ストアに出していた 1.0.0 の掲載は、いま表示されません)。下の手順でソースを Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
+この拡張は GitHub だけで配布しています。Chrome ウェブストアには出していません (以前ストアに出していた 1.0.0 の掲載は、いま表示されません)。[Releases](https://github.com/Ryo722/youtube-period-sorter/releases/latest) の ZIP を Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
 
 使う前の同意、「Developed with YouTube」のロゴ、取得から 24 時間でのキャッシュの削除など、YouTube API サービスの規約に合わせた対応を入れています。キーの管理と、Google の規約と利用枠の範囲で使うことは、[利用規約](https://ryo722.github.io/youtube-period-sorter/TERMS)のとおり利用者の責任です。
 
@@ -17,9 +17,9 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 
 ## インストール
 
-ソースを Chrome に読み込んで使います。Chrome 102 以降が必要です。
+Chrome 102 以降が必要です。
 
-1. このリポジトリを手元に置く (`git clone`、または GitHub の「Code」→「Download ZIP」で取得して展開)
+1. [Releases](https://github.com/Ryo722/youtube-period-sorter/releases/latest) から `youtube-period-sorter-<バージョン>.zip` を取得して展開する (ソースから使うときは、このリポジトリを `git clone` する)
 2. Chrome で `chrome://extensions/` を開く
 3. 右上の「デベロッパーモード」を ON にする
 4. 「パッケージ化されていない拡張機能を読み込む」を押し、取得したフォルダ (`manifest.json` がある階層) を選ぶ
