@@ -47,10 +47,14 @@ for (let i = 0; i < 60; i++) { await sleep(200); try { targets = await (await fe
   bws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.method !== "Fetch.requestPaused") return;
     const url = m.params.request.url; globalThis.apiCalls.push(url);
     const isApi = url.includes("googleapis.com");
-    const body = Buffer.from(isApi ? JSON.stringify(fixture(url)) : "").toString("base64");
-    bws.send(JSON.stringify({id: ++bseq, method: "Fetch.fulfillRequest", params: {requestId: m.params.requestId, responseCode: isApi ? 200 : 404,
+    // globalThis.failApi makes the API answer as if the daily quota were used up
+    const fail = isApi && globalThis.failApi;
+    const payload = fail ? {error: {code: 403, message: "quota", errors: [{reason: "quotaExceeded"}]}} : fixture(url);
+    const body = Buffer.from(isApi ? JSON.stringify(payload) : "").toString("base64");
+    bws.send(JSON.stringify({id: ++bseq, method: "Fetch.fulfillRequest", params: {requestId: m.params.requestId, responseCode: isApi ? (fail ? 403 : 200) : 404,
       responseHeaders: [{name: "Content-Type", value: "application/json"}, {name: "Access-Control-Allow-Origin", value: "*"}], body}})); });
   bws.send(JSON.stringify({id: 2, method: "Fetch.enable", params: {patterns: [{urlPattern: "*googleapis.com*"}, {urlPattern: "*ytimg.com*"}]}}));
+  bws.send(JSON.stringify({id: 3, method: "Browser.setDownloadBehavior", params: {behavior: "deny"}})); // CSV export must not write files
   globalThis.browserWs = bws;
   for (let i = 0; i < 40; i++) { await sleep(250); targets = await (await fetch(`http://127.0.0.1:${dbg}/json/list`)).json(); if (targets.some(t => t.url.startsWith("chrome-extension://"))) break; }
 }
@@ -68,6 +72,16 @@ const ev = async e => { const r = await send("Runtime.evaluate", {expression: e,
 const waitFor = async (e, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(e)) return true; } catch {} await sleep(100); } return false; };
 const go = async url => { await send("Page.navigate", {url}); await sleep(300); await waitFor("document.readyState === 'complete'"); };
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
+const apiCallCount = () => (globalThis.apiCalls || []).filter(u => u.includes("googleapis")).length;
+const toastShows = re => waitFor(`${re}.test(document.querySelector('.toast')?.textContent || '')`);
+// Clicks both export buttons and returns true only if each one refuses because there is nothing to export.
+const exportRefused = async () => {
+  await ev("document.querySelector('.toast')?.replaceChildren(), document.getElementById('copy-btn').click(), true");
+  const copy = await toastShows("/コピーする項目がありません/");
+  await ev("document.querySelector('.toast')?.replaceChildren(), document.getElementById('csv-btn').click(), true");
+  const csv = await toastShows("/ダウンロードする項目がありません/");
+  return copy && csv;
+};
 const legalCount = "document.querySelectorAll('a[href=\"https://ryo722.github.io/youtube-period-sorter/TERMS\"], a[href=\"https://ryo722.github.io/youtube-period-sorter/PRIVACY\"], a[href=\"https://www.youtube.com/t/terms\"]').length";
 try {
   const E = `chrome-extension://${extId}`;
@@ -94,14 +108,28 @@ try {
   check("ext popup: agreeing shows the form and stores the consent version", await waitFor("!document.getElementById('app-form').hidden && document.getElementById('consent').hidden") && await ev(`chrome.storage.local.get('consent').then(o => o.consent?.version === '${CONSENT_VERSION}')`));
   await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
   check("ext results after consent without an API key: asks for the key", await waitFor("!document.getElementById('error').hidden && /API キーが未設定/.test(document.getElementById('error').textContent)"));
+  check("ext: no API request before consent or without a key", apiCallCount() === 0, `${apiCallCount()} calls`);
   // A browser restart cannot be simulated here, so the legacy purge is checked by calling the same function the startup hook calls.
   await ev("chrome.storage.local.set({apiKey: 'AIzaFAKEKEYFORTESTS000000000000000000'}).then(() => true)");
   await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
   check("ext results with a key: list sorted by views (fixture API)", await waitFor("document.querySelectorAll('#video-list > li').length === 2") && await ev("/Video B/.test(document.querySelector('#video-list > li').textContent)"));
   check("ext results: 'Developed with YouTube' logo shown and linked to the channel on YouTube",
     await ev("(() => { const a = document.getElementById('yt-attribution'); const img = a.querySelector('img'); return !a.hidden && a.href === 'https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx' && img.alt === 'Developed with YouTube' && img.complete && img.naturalWidth > 0; })()"));
+  await ev("document.querySelector('.toast')?.replaceChildren(), document.getElementById('csv-btn').click(), true");
+  check("ext results: CSV export works while results are shown", await toastShows("/CSV をダウンロード/"));
+  globalThis.failApi = true;
+  await ev("document.getElementById('refresh-btn').click(), true");
+  check("ext results: a failed reload hides the earlier results and the channel link",
+    await waitFor("!document.getElementById('error').hidden && /クォータ/.test(document.getElementById('error').textContent) && document.getElementById('video-list').hidden && document.querySelectorAll('#video-list > li').length === 0 && document.getElementById('yt-attribution').hidden"));
+  check("ext results: after a failed reload, copy and CSV export refuse", await exportRefused());
+  await ev("(() => { const sel = document.getElementById('sort-select'); sel.value = sel.options[1].value; sel.dispatchEvent(new Event('change')); return true; })()");
+  check("ext results: changing the sort after a failed reload keeps the error", await ev("!document.getElementById('error').hidden && document.getElementById('video-list').hidden"));
+  globalThis.failApi = false;
+  await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
+  await waitFor("document.querySelectorAll('#video-list > li').length === 2");
   check("ext results: an open results page clears results older than 24 hours and refuses export",
     await ev("(() => { const real = Date.now; Date.now = () => real() + 25 * 3600e3; document.dispatchEvent(new Event('visibilitychange')); const a = document.getElementById('yt-attribution'); const ok = !document.getElementById('error').hidden && /24 時間が過ぎた/.test(document.getElementById('error').textContent) && document.querySelectorAll('#video-list > li').length === 0 && a.hidden && getComputedStyle(a).display === 'none' && a.href === 'https://www.youtube.com/' && !/Test Channel/.test(document.querySelector('header').textContent) && document.getElementById('header-meta').textContent === ''; const sel = document.getElementById('sort-select'); sel.value = sel.options[sel.options.length - 1].value; sel.dispatchEvent(new Event('change')); const still = !document.getElementById('error').hidden && document.querySelectorAll('#video-list > li').length === 0; Date.now = real; return ok && still; })()"));
+  check("ext results: after expiry, copy and CSV export refuse", await exportRefused());
   await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
   await waitFor("document.querySelectorAll('#video-list > li').length === 2");
   check("ext results: the cached result is in chrome.storage.session only", await ev("Promise.all([chrome.storage.session.get(null), chrome.storage.local.get(null)]).then(([s, l]) => Object.keys(s).some(k => k.startsWith('cache:')) && !Object.keys(l).some(k => k.startsWith('cache:')))"));
@@ -111,6 +139,7 @@ try {
   check("ext options: legal links", await ev(legalCount) >= 3);
   // PWA
   const W = `http://127.0.0.1:${port}/app`;
+  const pwaCallsAtStart = apiCallCount();
   await go(`${W}/popup/popup.html`);
   await ev("localStorage.setItem('cache:legacy:1m:50', JSON.stringify({timestamp: 1})); localStorage.setItem('__cache_index__', JSON.stringify([{key: 'cache:legacy:1m:50', timestamp: 1}])); true");
   await go(`${W}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
@@ -130,6 +159,7 @@ try {
   await go(`${W}/popup/popup.html`);
   await ev("document.getElementById('consent-btn').click(), true");
   check("PWA popup: agreeing shows the form; consent kept in localStorage", await waitFor(`!document.getElementById('app-form').hidden && JSON.parse(localStorage.getItem('consent') || '{}').version === '${CONSENT_VERSION}'`));
+  check("PWA: no API request before consent or without a key", apiCallCount() === pwaCallsAtStart, `${apiCallCount() - pwaCallsAtStart} calls`);
   check("PWA: cache stays in page memory (not sessionStorage, not localStorage)", await ev("import('/app/lib/cache.js').then(m => m.set('cache:p:1m:50', {v: 1}).then(() => m.get('cache:p:1m:50'))).then(e => e?.v === 1 && sessionStorage.getItem('cache:p:1m:50') === null && localStorage.getItem('cache:p:1m:50') === null)"));
   await ev("localStorage.setItem('apiKey', JSON.stringify('AIzaFAKEKEYFORTESTS000000000000000000')), true");
   await sleep(1500);

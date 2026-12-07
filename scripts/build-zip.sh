@@ -85,10 +85,10 @@ COUNT=$(unzip -Z1 "$OUT" | wc -l | tr -d ' ')
 echo
 echo "サイズ: $SIZE / ファイル数: $COUNT"
 echo
-echo "次のステップ:"
+echo "次のステップ (YouTube API サービスの回答と所有者の承認のあとだけ。docs/STORE_LISTING.md の投稿前チェックリストを先に済ませる):"
 echo "  1. Chrome Web Store Developer Dashboard にアクセス"
 echo "     https://chrome.google.com/webstore/devconsole"
 echo "  2. 既存のアイテム (gcoblkekjbplafeafmdgcghlcnenfdfp) の「パッケージ」→ $OUT をアップロード (新しいアイテムは作らない)"
 echo "  3. docs/STORE_LISTING.md の内容を入力欄に貼り付け"
-echo "  4. docs/screenshots/ のスクリーンショットをアップロード"
+echo "  4. 1.1 系の画面で撮り直したスクリーンショットをアップロード (docs/screenshots/ の画像は 1.0.0 のもの)"
 echo "  5. 公開申請 → 審査結果を待つ (通常 1〜数日)"

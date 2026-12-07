@@ -81,8 +81,15 @@ document.addEventListener("visibilitychange", () => {
 function expireIfStale() {
   if (resultsExpired) return true;
   if (!currentDataAt || Date.now() - currentDataAt <= RESULT_TTL_MS) return false;
-  // 取得したデータ (動画、チャンネル名、件数、チャンネルへのリンク) をすべて画面とメモリから消す
   resultsExpired = true;
+  discardResults();
+  showError("取得から 24 時間が過ぎたため、結果を消しました。「読み込み」で取り直してください。");
+  return true;
+}
+
+// 取得したデータ (動画、チャンネル名、件数、チャンネルへのリンク) をすべて画面とメモリから消す。
+// 期限切れのときと、取り直しに失敗したとき (古い結果を隠したまま書き出せないように) に呼ぶ。
+function discardResults() {
   currentVideos = [];
   currentDataAt = 0;
   currentChannelTitle = "";
@@ -91,8 +98,6 @@ function expireIfStale() {
   headerMeta.textContent = "";
   ytAttribution.href = "https://www.youtube.com/";
   ytAttribution.hidden = true;
-  showError("取得から 24 時間が過ぎたため、結果を消しました。「読み込み」で取り直してください。");
-  return true;
 }
 
 async function loadInitialSort() {
@@ -206,6 +211,7 @@ async function load({ forceRefresh }) {
     } else if (err?.code === "quotaExceeded") {
       msg += "\n\n本日の API クォータを使い切りました。明日再度お試しください。";
     }
+    discardResults();
     showError(msg);
     return;
   }
@@ -236,6 +242,8 @@ async function load({ forceRefresh }) {
 
 function applySortAndRender() {
   if (expireIfStale()) return;
+  // 結果がないとき (0 件、取り直しの失敗) は、表示中のお知らせを残す
+  if (currentVideos.length === 0) return;
   const sortKey = sortSelect.value;
   const sorted = currentVideos.slice().sort((a, b) => {
     if (sortKey === "publishedAt") {
