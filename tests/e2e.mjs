@@ -4,7 +4,7 @@
 // Needs Google Chrome (set CHROME to its binary outside macOS) and python3. YouTube API and image requests are
 // intercepted inside Chrome and answered with fixtures; nothing reaches Google.
 import {spawn, spawnSync} from "node:child_process";
-import {mkdtemp, readFile, rm} from "node:fs/promises";
+import {mkdtemp, readdir, readFile, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {dirname, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -17,6 +17,8 @@ const results = []; const check = (n, ok, d = "") => { results.push(ok); console
 const port = 8700 + Math.floor(Math.random() * 90);
 // docs/app/ only holds the pause notice, so build the PWA into a temporary site root.
 const DOCS = await mkdtemp(join(tmpdir(), "yt-pwa-"));
+const DOWNLOADS = await mkdtemp(join(tmpdir(), "yt-dl-"));
+const csvFiles = async () => (await readdir(DOWNLOADS)).filter(f => f.endsWith(".csv"));
 const build = spawnSync("bash", ["scripts/build-pwa.sh"], {cwd: REPO, env: {...process.env, OUT_DIR: join(DOCS, "app")}, encoding: "utf8"});
 if (build.status !== 0) { console.error(build.stdout, build.stderr); process.exit(1); }
 const http = spawn("python3", ["-u", "-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", DOCS], {stdio: "ignore"});
@@ -44,17 +46,25 @@ for (let i = 0; i < 60; i++) { await sleep(200); try { targets = await (await fe
     return {items: []};
   };
   let bseq = 100;
-  bws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.method !== "Fetch.requestPaused") return;
-    const url = m.params.request.url; globalThis.apiCalls.push(url);
+  const fulfill = (requestId, url) => {
     const isApi = url.includes("googleapis.com");
     // globalThis.failApi makes the API answer as if the daily quota were used up
     const fail = isApi && globalThis.failApi;
     const payload = fail ? {error: {code: 403, message: "quota", errors: [{reason: "quotaExceeded"}]}} : fixture(url);
     const body = Buffer.from(isApi ? JSON.stringify(payload) : "").toString("base64");
-    bws.send(JSON.stringify({id: ++bseq, method: "Fetch.fulfillRequest", params: {requestId: m.params.requestId, responseCode: isApi ? (fail ? 403 : 200) : 404,
-      responseHeaders: [{name: "Content-Type", value: "application/json"}, {name: "Access-Control-Allow-Origin", value: "*"}], body}})); });
+    bws.send(JSON.stringify({id: ++bseq, method: "Fetch.fulfillRequest", params: {requestId, responseCode: isApi ? (fail ? 403 : 200) : 404,
+      responseHeaders: [{name: "Content-Type", value: "application/json"}, {name: "Access-Control-Allow-Origin", value: "*"}], body}}));
+  };
+  // globalThis.holdApi keeps API requests pending until globalThis.releaseApi() answers them
+  globalThis.held = [];
+  globalThis.releaseApi = () => { for (const [id, url] of globalThis.held.splice(0)) fulfill(id, url); };
+  bws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.method !== "Fetch.requestPaused") return;
+    const url = m.params.request.url; globalThis.apiCalls.push(url);
+    if (globalThis.holdApi && url.includes("googleapis.com")) { globalThis.held.push([m.params.requestId, url]); return; }
+    fulfill(m.params.requestId, url); });
   bws.send(JSON.stringify({id: 2, method: "Fetch.enable", params: {patterns: [{urlPattern: "*googleapis.com*"}, {urlPattern: "*ytimg.com*"}]}}));
-  bws.send(JSON.stringify({id: 3, method: "Browser.setDownloadBehavior", params: {behavior: "deny"}})); // CSV export must not write files
+  // CSV downloads go to a temporary folder so the test can read them
+  bws.send(JSON.stringify({id: 3, method: "Browser.setDownloadBehavior", params: {behavior: "allow", downloadPath: DOWNLOADS}}));
   globalThis.browserWs = bws;
   for (let i = 0; i < 40; i++) { await sleep(250); targets = await (await fetch(`http://127.0.0.1:${dbg}/json/list`)).json(); if (targets.some(t => t.url.startsWith("chrome-extension://"))) break; }
 }
@@ -99,13 +109,14 @@ try {
   check("ext options before consent: saved API key can be deleted without agreeing", await waitFor("chrome.storage.local.get('apiKey').then(o => !('apiKey' in o)) .then(ok => ok && /削除しました/.test(document.getElementById('consent-status').textContent))"));
   await go(`${E}/popup/popup.html`);
   check("ext: the purge alarm exists", await ev("chrome.alarms.get('purge-expired-cache').then(a => Boolean(a && a.periodInMinutes === 60))"));
-  await ev("chrome.storage.local.set({'cache:legacy:1m:50': {timestamp: 1}, '__cache_index__': [{key: 'cache:legacy:1m:50', timestamp: 1}], apiKeyProbe: 1}).then(() => true)");
+  await ev("chrome.storage.local.set({'cache:legacy:1m:50': {timestamp: 1}, '__cache_index__': [{key: 'cache:legacy:1m:50', timestamp: 1}], apiKeyProbe: 1, apiKey: 'AIzaFAKEKEYFORTESTS000000000000000000'}).then(() => true)");
   await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
-  check("ext results before consent: refused with the consent message", await waitFor("!document.getElementById('error').hidden && /同意が必要/.test(document.getElementById('error').textContent)"), await ev("document.getElementById('error').textContent.slice(0,60)"));
+  check("ext results before consent, with a saved key: refused with the consent message", await waitFor("!document.getElementById('error').hidden && /同意が必要/.test(document.getElementById('error').textContent)"), await ev("document.getElementById('error').textContent.slice(0,60)"));
   check("ext results: legal links in the footer", await ev(legalCount) >= 3);
   await go(`${E}/popup/popup.html`);
   await ev("document.getElementById('consent-btn').click(), true");
   check("ext popup: agreeing shows the form and stores the consent version", await waitFor("!document.getElementById('app-form').hidden && document.getElementById('consent').hidden") && await ev(`chrome.storage.local.get('consent').then(o => o.consent?.version === '${CONSENT_VERSION}')`));
+  await ev("chrome.storage.local.remove('apiKey').then(() => true)");
   await go(`${E}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
   check("ext results after consent without an API key: asks for the key", await waitFor("!document.getElementById('error').hidden && /API キーが未設定/.test(document.getElementById('error').textContent)"));
   check("ext: no API request before consent or without a key", apiCallCount() === 0, `${apiCallCount()} calls`);
@@ -116,7 +127,21 @@ try {
   check("ext results: 'Developed with YouTube' logo shown and linked to the channel on YouTube",
     await ev("(() => { const a = document.getElementById('yt-attribution'); const img = a.querySelector('img'); return !a.hidden && a.href === 'https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx' && img.alt === 'Developed with YouTube' && img.complete && img.naturalWidth > 0; })()"));
   await ev("document.querySelector('.toast')?.replaceChildren(), document.getElementById('csv-btn').click(), true");
-  check("ext results: CSV export works while results are shown", await toastShows("/CSV をダウンロード/"));
+  let csvText = "";
+  for (let i = 0; i < 40 && !csvText; i++) { await sleep(250); const f = await csvFiles(); if (f.length) csvText = await readFile(join(DOWNLOADS, f[0]), "utf8").catch(() => ""); }
+  const csvLines = csvText.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  check("ext results: CSV export writes a BOM, a header and the two shown videos (views first)",
+    csvText.startsWith("\uFEFF") && csvLines.length === 3 && /Video B/.test(csvLines[1]) && /Video A/.test(csvLines[2]), JSON.stringify(csvLines.slice(0, 3)).slice(0, 160));
+  // A reload that has not answered yet must not leave the earlier results usable
+  globalThis.holdApi = true;
+  await ev("document.getElementById('refresh-btn').click(), true");
+  await waitFor("!document.getElementById('loading').hidden");
+  check("ext results: while a reload is pending, copy and CSV export refuse", await exportRefused());
+  await ev("(() => { const sel = document.getElementById('sort-select'); sel.value = sel.options[2].value; sel.dispatchEvent(new Event('change')); return true; })()");
+  check("ext results: changing the sort while a reload is pending does not show the earlier results",
+    await ev("document.getElementById('video-list').hidden && document.querySelectorAll('#video-list > li').length === 0"));
+  globalThis.holdApi = false; globalThis.releaseApi();
+  check("ext results: the pending reload then shows its own results", await waitFor("document.querySelectorAll('#video-list > li').length === 2 && !document.getElementById('video-list').hidden"));
   globalThis.failApi = true;
   await ev("document.getElementById('refresh-btn').click(), true");
   check("ext results: a failed reload hides the earlier results and the channel link",
@@ -141,9 +166,9 @@ try {
   const W = `http://127.0.0.1:${port}/app`;
   const pwaCallsAtStart = apiCallCount();
   await go(`${W}/popup/popup.html`);
-  await ev("localStorage.setItem('cache:legacy:1m:50', JSON.stringify({timestamp: 1})); localStorage.setItem('__cache_index__', JSON.stringify([{key: 'cache:legacy:1m:50', timestamp: 1}])); true");
+  await ev("localStorage.setItem('cache:legacy:1m:50', JSON.stringify({timestamp: 1})); localStorage.setItem('__cache_index__', JSON.stringify([{key: 'cache:legacy:1m:50', timestamp: 1}])); localStorage.setItem('apiKey', JSON.stringify('AIzaFAKEKEYFORTESTS000000000000000000')); true");
   await go(`${W}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
-  check("PWA results before consent: refused with the consent message", await waitFor("!document.getElementById('error').hidden && /同意が必要/.test(document.getElementById('error').textContent)"));
+  check("PWA results before consent, with a saved key: refused with the consent message", await waitFor("!document.getElementById('error').hidden && /同意が必要/.test(document.getElementById('error').textContent)"));
   await go(`${W}/popup/popup.html`);
   check("PWA popup: consent shown first", await waitFor("!document.getElementById('consent').hidden && document.getElementById('app-form').hidden"));
   check("PWA popup: legacy localStorage cache removed on open", await waitFor("localStorage.getItem('cache:legacy:1m:50') === null && localStorage.getItem('__cache_index__') === null"));
@@ -159,6 +184,8 @@ try {
   await go(`${W}/popup/popup.html`);
   await ev("document.getElementById('consent-btn').click(), true");
   check("PWA popup: agreeing shows the form; consent kept in localStorage", await waitFor(`!document.getElementById('app-form').hidden && JSON.parse(localStorage.getItem('consent') || '{}').version === '${CONSENT_VERSION}'`));
+  await go(`${W}/results/results.html?channel=UCxxxxxxxxxxxxxxxxxxxxxx&period=1m&max=50`);
+  check("PWA results after consent without an API key: asks for the key", await waitFor("!document.getElementById('error').hidden && /API キーが未設定/.test(document.getElementById('error').textContent)"));
   check("PWA: no API request before consent or without a key", apiCallCount() === pwaCallsAtStart, `${apiCallCount() - pwaCallsAtStart} calls`);
   check("PWA: cache stays in page memory (not sessionStorage, not localStorage)", await ev("import('/app/lib/cache.js').then(m => m.set('cache:p:1m:50', {v: 1}).then(() => m.get('cache:p:1m:50'))).then(e => e?.v === 1 && sessionStorage.getItem('cache:p:1m:50') === null && localStorage.getItem('cache:p:1m:50') === null)"));
   await ev("localStorage.setItem('apiKey', JSON.stringify('AIzaFAKEKEYFORTESTS000000000000000000')), true");
@@ -169,9 +196,10 @@ try {
   check("PWA service worker: no query-bearing request stored in Cache Storage", await ev("caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys())))).then(all => all.flat().length > 0 && !all.flat().some(r => new URL(r.url).search))"),
     await ev("caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys())))).then(all => all.flat().length + ' entries')"));
 } catch (e) { check("journey completed", false, e.message); }
+check("only the one allowed CSV export was written", (await csvFiles()).length === 1, (await csvFiles()).join(", "));
 check("no page exceptions", errors.length === 0, errors.slice(0, 2).join(" | "));
 check("API calls only after consent and with a key (fixture-served)", (globalThis.apiCalls || []).filter(u => u.includes("googleapis")).length >= 2, `${(globalThis.apiCalls || []).filter(u => u.includes("googleapis")).length} calls`);
 try { await send("Browser.close"); } catch {}
-chrome.kill(); http.kill(); await rm(profile, {recursive: true, force: true, maxRetries: 5}); await rm(DOCS, {recursive: true, force: true});
+chrome.kill(); http.kill(); await rm(profile, {recursive: true, force: true, maxRetries: 5}); await rm(DOCS, {recursive: true, force: true}); await rm(DOWNLOADS, {recursive: true, force: true});
 console.log(`E2E ${results.every(Boolean) ? "PASS" : "FAIL"} ${results.filter(Boolean).length}/${results.length}`);
 process.exit(results.every(Boolean) ? 0 : 1);

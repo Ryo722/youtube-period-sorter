@@ -47,6 +47,7 @@ let currentPeriod = "";
 const RESULT_TTL_MS = 24 * 60 * 60 * 1000;
 let currentDataAt = 0; // 表示中の結果を API から取得した時刻
 let resultsExpired = false; // 期限切れで消したあと、新しい結果を読み込むまで true
+let loadSeq = 0; // 最後に始めた読み込みの番号
 
 const params = new URLSearchParams(location.search);
 const channelInput = params.get("channel") || "";
@@ -188,6 +189,9 @@ async function load({ forceRefresh }) {
   });
   history.replaceState(null, "", `?${newParams.toString()}`);
 
+  // 読み込みの間は前の結果を捨てておく (隠れた結果を並べ替えで出したり書き出したりしないように)
+  const seq = ++loadSeq;
+  discardResults();
   setLoading(true);
   loadingEl.textContent = forceRefresh
     ? "API から再取得中…"
@@ -202,6 +206,8 @@ async function load({ forceRefresh }) {
     maxResults,
     forceRefresh,
   });
+  // あとから始めた読み込みがあれば、その結果だけを表示する
+  if (seq !== loadSeq) return;
 
   if (!response?.ok) {
     const err = response?.error;
