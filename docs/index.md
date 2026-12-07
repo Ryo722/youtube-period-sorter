@@ -9,12 +9,11 @@ YouTube チャンネルの動画を、指定した期間で絞り込み、再生
 
 無料で使えます。広告、課金、利用状況の計測はありません。
 
-## 現在の状態 (2026-12-07)
+## 配布の方法
 
-- Chrome ウェブストアの掲載はいま表示されません。理由はまだ確認できていません。
-- 現行版 (1.1 系) はストアにまだ出していません。使うときは、[README の手順](https://github.com/Ryo722/youtube-period-sorter#readme)でソースを Chrome に読み込みます。
-- 利用者が自分の API キーを入れて使う今の方式が、YouTube API サービスの規約で認められるかを YouTube に確認する予定です。回答が出るまで、ストアへの再提出はしません。
-- スマホ版 (PWA) は 2026-12-07 に公開を止めました。
+GitHub だけで配布しています。Chrome ウェブストアには出していません。[README の手順](https://github.com/Ryo722/youtube-period-sorter#readme)でソースを Chrome に読み込み、自分の YouTube Data API キーを設定して使います。
+
+スマホ版 (PWA) は 2026-12-07 に公開を止めました。
 
 ## リンク
 
