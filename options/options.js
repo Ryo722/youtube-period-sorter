@@ -2,7 +2,7 @@
 //
 // chrome.* には直接触らず lib/platform/* 経由でストレージ・キャッシュ操作を行う。
 
-import { storage } from "../lib/platform/storage.js";
+import { storage, ensurePersistentAccess, removePersistent } from "../lib/platform/storage.js";
 import { hasConsent, giveConsent } from "../lib/consent.js";
 import { cacheStats, clearCache } from "../lib/platform/messaging.js";
 import { markPlatform } from "../lib/platform/env.js";
@@ -85,7 +85,8 @@ async function testKey() {
 async function deleteKey() {
   if (!confirm("API キーを削除しますか? (この操作は元に戻せません)")) return;
   try {
-    await storage.remove("apiKey");
+    ensurePersistentAccess();
+    await removePersistent(["apiKey"]);
     apiKeyInput.value = "";
     apiKeyInput.type = "password";
     toggleBtn.textContent = "表示";
@@ -150,7 +151,8 @@ async function showForConsent() {
 document.getElementById("consent-delete-btn").addEventListener("click", async () => {
   const status = document.getElementById("consent-status");
   try {
-    await storage.remove("apiKey");
+    ensurePersistentAccess();
+    await removePersistent(["apiKey"]);
     const res = await clearCache();
     if (res && res.ok === false) throw new Error(res.error?.message || "cache");
     status.textContent = "保存済みの API キーとキャッシュを削除しました";
